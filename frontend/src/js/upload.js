@@ -4,7 +4,26 @@
  */
 
 let selectedFile = null;
+async function uploadAndAnalyze(file) {
+  try {
+    APP.ui.showLoading("Analyzing image...");
 
+    const formData = new FormData();
+    formData.append("file", file); // 🔥 MUST be "file"
+
+    const result = await APP.api.postMultipart("/analyze", formData, false);
+
+    APP.storage.saveResult(result);
+
+    APP.ui.hideLoading();
+
+    // redirect to result page
+    window.location.href = "result.html";
+  } catch (error) {
+    APP.ui.hideLoading();
+    APP.ui.showError("Analysis failed: " + error.message);
+  }
+}
 /**
  * Initialize upload page
  */
@@ -176,6 +195,8 @@ async function analyzeImage() {
         progressBar.style.width = progress + '%';
         progressText.textContent = Math.round(progress) + '%';
     }, 300);
+
+    
 
     try {
         console.log('[Upload] Starting upload to /predict');

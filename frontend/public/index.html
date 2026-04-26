@@ -1,92 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI-Powered Leukemia Detection System</title>
+
+    <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="../src/css/style.css">
+
     <style>
-        body {
-            background: linear-gradient(135deg, #e8f1fb 0%, #ffffff 100%);
-            min-height: 100vh;
-        }
+      body {
+        background: linear-gradient(135deg, #e8f1fb 0%, #ffffff 100%);
+        min-height: 100vh;
+      }
     </style>
-</head>
-<body class="font-sans antialiased">
-    <!-- Hero Section -->
+  </head>
+
+  <body class="font-sans antialiased">
+    <!-- ================= SCRIPT ================= -->
+    <script>
+      async function uploadImage() {
+        console.log("🔥 Button clicked");
+
+        const fileInput = document.getElementById("imageInput");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Please select an image");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+          console.log("🚀 Sending request to backend...");
+
+          const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            body: formData,
+          });
+
+          console.log("📡 Response status:", response.status);
+
+          // Handle server errors
+          if (!response.ok) {
+            let errorText = "Unknown error";
+            try {
+              errorText = await response.text();
+            } catch {}
+
+            console.error("❌ Server Error:", errorText);
+            throw new Error("Server error (" + response.status + ")");
+          }
+
+          const data = await response.json();
+
+          console.log("✅ Result:", data);
+
+          document.getElementById("result").innerText =
+            "Result:\n" + JSON.stringify(data, null, 2);
+        } catch (error) {
+          console.error("❌ FULL ERROR:", error);
+
+          let message = error.message;
+cd
+          // Better error messages
+          if (message.includes("Failed to fetch")) {
+            message = "Backend not reachable. Start FastAPI server.";
+          }
+
+          alert(
+            "❌ Error:\n" +
+              message +
+              "\n\n👉 Check:\n- Backend running?\n- URL correct?\n- Models loaded?",
+          );
+        }
+      }
+    </script>
+
+    <!-- ================= UI ================= -->
     <div class="min-h-screen flex items-center justify-center px-4">
-        <div class="max-w-4xl w-full text-center animate-fade-in">
-            <!-- Logo -->
-            <div class="mb-8">
-                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-2xl">
-                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
+      <div class="max-w-4xl w-full text-center">
+        <!-- Title -->
+        <h1 class="text-5xl font-bold text-gray-800 mb-6">
+          AI-Powered <span class="text-blue-500">Leukemia</span> Detection
+        </h1>
 
-            <!-- Title -->
-            <h1 class="text-5xl md:text-6xl font-bold text-gray-800 mb-4 leading-tight">
-                AI-Powered <span class="text-blue-500">Leukemia</span> Detection System
-            </h1>
+        <p class="text-xl text-gray-600 mb-8">
+          Upload blood smear image to detect leukemia
+        </p>
 
-            <!-- Subtitle -->
-            <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-2xl mx-auto">
-                A deep learning approach for automatic detection of Acute Lymphoblastic Leukemia
-            </p>
+        <!-- Upload -->
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+          <input type="file" id="imageInput" class="mb-4 block mx-auto" />
 
-            <!-- Features -->
-            <div class="grid md:grid-cols-3 gap-6 mb-12 max-w-3xl mx-auto">
-                <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="font-semibold text-gray-800 mb-2">Fast Analysis</h3>
-                    <p class="text-gray-600 text-sm">Get results in seconds with our advanced AI models</p>
-                </div>
+          <button
+            onclick="uploadImage()"
+            class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600"
+          >
+            Predict
+          </button>
 
-                <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="font-semibold text-gray-800 mb-2">100% Accurate</h3>
-                    <p class="text-gray-600 text-sm">Trained on validated medical datasets</p>
-                </div>
-
-                <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                        </svg>
-                    </div>
-                    <h3 class="font-semibold text-gray-800 mb-2">Detailed Reports</h3>
-                    <p class="text-gray-600 text-sm">Comprehensive analysis with cell counts</p>
-                </div>
-            </div>
-
-            <!-- CTA Button -->
-            <div class="space-y-4">
-                <a href="../src/login.html" class="inline-block bg-gradient-to-r from-blue-400 to-blue-600 text-white px-12 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300">
-                    Doctor Login
-                </a>
-                
-                <div class="text-gray-500 text-sm mt-4">
-                    <p>Secure access for healthcare professionals</p>
-                </div>
-            </div>
-
-            <!-- Footer Info -->
-            <div class="mt-16 text-gray-500 text-sm">
-                <p>⚠️ For research and educational purposes only</p>
-                <p class="mt-2">Not a substitute for professional medical diagnosis</p>
-            </div>
+          <pre id="result" class="mt-6 text-left text-sm text-gray-800"></pre>
         </div>
+      </div>
     </div>
-</body>
+  </body>
 </html>
-

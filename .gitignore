@@ -1,5 +1,19 @@
+# Python
 venv/
 __pycache__/
-logs/
+*.pyc
+
+# Models (VERY IMPORTANT)
+*.h5
+*.pt
+
+# Dataset
 datasets/
-models/
+
+# Results / outputs
+backend/results/
+backend/static/results/
+
+# OS files
+.DS_Store
+Thumbs.db
